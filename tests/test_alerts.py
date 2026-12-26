@@ -304,6 +304,16 @@ class Rules(unittest.TestCase):
         self.assertEqual(len(rings), 1)
         self.assertEqual(st["rung"]["flat"], "2026-12-01T20:55:00Z")
 
+    def test_a_half_day_plan_is_not_moved_twice(self):
+        # trader-exit already moved flat_by to 12:55 for the 1:00 p.m. close: ring then, not at 9:55
+        with open(PLAN) as fh:
+            plan = dict(json.load(fh), date="2026-12-24", flat_by="12:55")
+        flat = [r for r in alerts.rules_from_plan(plan) if r["type"] == "time"]
+        for when, n in (("2026-12-24 09:56", 0), ("2026-12-24 12:54", 0), ("2026-12-24 12:55", 1)):
+            rings, _ = alerts.evaluate(flat, {}, alerts.market_status(ny(when)), {}, ny(when))
+            self.assertEqual(len(rings), n, when)
+        self.assertIn("set for 12:55", rings[0]["message"])
+
     def test_the_example_rules_are_valid(self):
         with open(os.path.join(ROOT, "trader-alerts", "alerts.example.json")) as fh:
             rules = json.load(fh)["rules"]

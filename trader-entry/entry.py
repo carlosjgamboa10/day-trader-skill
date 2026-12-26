@@ -621,12 +621,16 @@ def describe(res):
                            res["minutes_since"], res["last"]["close"], res["last"]["bar_start"]))
         if res.get("data_note"):
             out.append(res["data_note"] + ".")
-        if res.get("minutes_since", 0) > step:
-            out.append("Nothing was placed.")
+        if when.strftime("%H:%M") > res["no_entries_after"]:       # the same rule as trader-risk
+            out.append("No new entries after %s: it is too late to take this one today. Nothing was placed."
+                       % res["no_entries_after"])
         else:
-            out.append("This is the moment to get in, if you take the trade. Nothing was placed.")
-        out.append("Next: set the stop and target BEFORE you buy: /trader-exit "
-                   "(exit.py plan --from trader/entry.json).")
+            if res.get("minutes_since", 0) > step:
+                out.append("Nothing was placed.")
+            else:
+                out.append("This is the moment to get in, if you take the trade. Nothing was placed.")
+            out.append("Next: set the stop and target BEFORE you buy: /trader-exit "
+                       "(exit.py plan --from trader/entry.json).")
     else:
         out.append("%s  %s." % (label, res["reason"]))
         f = res.get("forming")

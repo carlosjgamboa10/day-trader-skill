@@ -675,6 +675,8 @@ def orb_window(now_utc, at, or_minutes, until, explicit_day=None):
                         "closes at %s. Run orb again after %s."
                         % (clock_label(cutoff), or_minutes, clock_label(range_end), clock_label(first_close),
                            clock_label(first_close)))
+    if until is not None and s[1] == EARLY and until >= EARLY:      # 15:30 becomes 12:30 on a half day
+        until = (datetime.datetime.combine(day, until) - datetime.timedelta(hours=3)).time()
     if until is not None and cutoff.time() > until:
         raise ScanError("It is %s ET, after %s, your last time for new entries (no_entries_after): an "
                         "opening-range breakout found now is expired. Run orb tomorrow after %s, or replay "

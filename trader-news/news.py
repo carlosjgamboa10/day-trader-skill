@@ -451,7 +451,11 @@ def render(items, errors, now, moves=None, move_pct=MOVE_PCT):
     if out:
         out.append("")
     if not items:
-        out.append("Nothing new.")
+        # a feed that failed or was skipped is not the same as no news
+        if any(e.startswith(("headlines for ", "SEC ")) for e in errors):
+            out.append("Nothing new found, but not every source could be checked: see the notes.")
+        else:
+            out.append("Nothing new.")
     for it in items:
         when = to_eastern(it["time"]).strftime("%Y-%m-%d %H:%M ET") if it["time"] else "time unknown"
         mark = "!" if it.get("important") else " "

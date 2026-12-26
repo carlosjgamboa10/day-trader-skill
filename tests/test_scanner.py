@@ -401,6 +401,17 @@ class Orb(unittest.TestCase):
             scan.orb_window(scan.parse_now("2026-11-27 13:10"), None, 15, datetime.time(15, 30))
         self.assertIn("closed at 1:00 PM", str(cm.exception))
 
+    def test_half_day_moves_the_last_entry_up(self):
+        until = datetime.time(15, 30)
+        self.assertEqual(scan.orb_window(scan.parse_now("2026-11-27 12:30"), None, 15, until)[1],
+                         DT(2026, 11, 27, 12, 30))
+        with self.assertRaises(scan.ScanError) as cm:
+            scan.orb_window(scan.parse_now("2026-11-27 12:31"), None, 15, until)
+        self.assertIn("after 12:30, your last time for new entries", str(cm.exception))
+        # a limit already before the early close stays where it is
+        self.assertEqual(scan.orb_window(scan.parse_now("2026-11-27 11:00"), None, 15, datetime.time(11, 30))[1],
+                         DT(2026, 11, 27, 11, 0))
+
     def test_window_messages(self):
         until = datetime.time(15, 30)
 
