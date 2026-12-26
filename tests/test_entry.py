@@ -143,6 +143,17 @@ class TheReel(unittest.TestCase):
         self.assertNotIn("This is the moment", text)
 
 
+    def test_a_trigger_seen_after_the_cutoff_does_not_say_buy(self):
+        text = "\n".join(entry.describe(at("2026-10-19 15:30")))
+        self.assertIn("BEFORE you buy", text)
+        for when in ("2026-10-19 15:31", "2026-10-19 16:30"):
+            text = "\n".join(entry.describe(at(when)))
+            self.assertIn("TRIGGERED 10:15 AM", text)
+            self.assertIn("No new entries after 15:30: it is too late to take this one today.", text)
+            self.assertNotIn("BEFORE you buy", text)
+            self.assertNotIn("moment to get in", text)
+
+
 class Rules(unittest.TestCase):
     def test_volume_confirmation_moves_the_trigger(self):
         r = at("2026-10-19 10:49", min_volume_x=1)
@@ -350,6 +361,9 @@ class Network(unittest.TestCase):
 
     def test_still_busy_is_one_plain_error(self):
         self.answers(429, 429, 429, 429)
+        real = entry.utc_now                       # pin today: Yahoo only keeps 60 days
+        self.addCleanup(setattr, entry, "utc_now", real)
+        entry.utc_now = lambda: ny("2026-10-19 10:15")
         code, out, err = run(["check", "TSLA", "--now", "2026-10-19 10:15"])
         self.assertEqual(code, 1)
         self.assertIn("HTTP 429", err)

@@ -513,8 +513,10 @@ def rules_from_plan(plan, cfg_flat_by=None):
     flat = plan.get("flat_by") or cfg_flat_by or "15:55"
     if _hhmm(flat) is None:
         raise AlertError("the plan's flat_by %r is not a time like 15:55" % flat)
-    out.append({"id": "%s-flat-by" % sym.lower(), "symbol": sym, "type": "time", "at": flat,
-                "label": "flat by close", "before_close": True})
+    rule = {"id": "%s-flat-by" % sym.lower(), "symbol": sym, "type": "time", "at": flat, "label": "flat by close"}
+    if _hhmm(flat) >= EARLY:      # earlier: trader-exit already moved it for the early close
+        rule["before_close"] = True
+    out.append(rule)
     if plan.get("date"):
         for r in out:
             r["date"] = str(plan["date"])

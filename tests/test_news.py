@@ -129,6 +129,13 @@ class Check(unittest.TestCase):
         self.assertEqual(tickers, {"KO"})
         self.assertFalse(os.path.exists(self.state))
 
+    def test_a_feed_that_failed_is_not_nothing_new(self):
+        now = news.parse_time(NOW)
+        self.assertIn("Nothing new.", news.render([], ["price for TSLA: timed out"], now))
+        text = news.render([], ["headlines for TSLA: could not reach Yahoo"], now)
+        self.assertNotIn("Nothing new.", text)
+        self.assertIn("not every source could be checked", text)
+
     def test_no_tickers_is_an_error(self):
         code, _, err = run(self.base)
         self.assertEqual(code, 2)

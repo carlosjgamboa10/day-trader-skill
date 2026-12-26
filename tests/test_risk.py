@@ -246,6 +246,12 @@ class DayTradeChecks(unittest.TestCase):
         with self.assertRaises(check.RiskError):
             self.one(tsla(), no_entries_before="9.45am")
 
+    def test_a_cutoff_already_before_the_early_close_stays(self):
+        res = self.one(tsla(), now="2026-11-27 11:30", no_entries_after="11:30")
+        self.assertEqual(verdicts(res), ["PASS"])
+        res = self.one(tsla(), now="2026-11-27 11:31", no_entries_after="11:30")
+        self.assertIn("no new entries after 11:30 New York", reasons(res))
+
     def test_the_window_uses_new_york_time_not_the_machine(self):
         self.assertEqual(check.to_eastern(at("2026-10-19 10:15")), datetime.datetime(2026, 10, 19, 10, 15))
         self.assertEqual(at("2026-10-19 10:15"), datetime.datetime(2026, 10, 19, 14, 15))

@@ -62,7 +62,8 @@ python3 "${CLAUDE_SKILL_DIR}/news.py" --no-sec --json
 ## Steps
 
 1. Run the check: `python3 "${CLAUDE_SKILL_DIR}/news.py"`. Exit code 1 means
-   nothing new. `--all` shows items already seen, `--json` gives everything
+   nothing new was found. If a `note:` says a source failed or was skipped, tell
+   the user it was not checked; never report that as "no news". `--all` shows items already seen, `--json` gives everything
    machine readable, `--dry-run` leaves the state alone.
 2. Read the items that matter: every `!` filing, anything tagged earnings,
    halt, legal, regulatory or risk, and every MOVING ticker first.
